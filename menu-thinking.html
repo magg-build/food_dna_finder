@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能菜单思考 - 美食家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ffad56 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 15px;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .selected-main-dish {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #4caf50;
+        }
+
+        .selected-main-dish h3 {
+            color: #2e7d32;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .selected-dish-name {
+            color: #2e7d32;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .ingredients-summary {
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe4cc 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #ffad56;
+        }
+
+        .ingredients-summary h3 {
+            color: #ff9a56;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ingredients-summary h3::before {
+            content: '🥘';
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .ingredient-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ingredient-tag {
+            background: #ff9a56;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .thinking-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .thinking-section h2 {
+            color: #ff9a56;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .thinking-section h2::before {
+            content: '🤔';
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .thinking-step {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #ff9a56;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .thinking-step.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .thinking-step h4 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .thinking-step h4::before {
+            content: '💭';
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .thinking-step p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .thinking-step.current {
+            background: #fff8f0;
+            border-left-color: #ffad56;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,154,86,0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255,154,86,0); }
+        }
+
+        .recipes-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            display: none;
+        }
+
+        .recipes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .recipes-section h2 {
+            color: #ff9a56;
+            font-size: 18px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .recipe-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .version-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .version-btn {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #e9ecef;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .version-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .version-btn:disabled {
+            background: #f8f9fa;
+            color: #ced4da;
+            cursor: not-allowed;
+        }
+
+        .version-indicator {
+            background: #f8f9fa;
+            color: #6c757d;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #e9ecef;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #e9ecef;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .recipe-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .recipe-card:hover {
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .recipe-card.selected {
+            border-color: #ff9a56;
+            background: #fff8f0;
+        }
+
+        .recipe-card h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .recipe-card h3::before {
+            content: '🍽️';
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .recipe-card .ingredients {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .recipe-card .method {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .recipe-card .source {
+            color: #ff9a56;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .recipe-card .check {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 24px;
+            height: 24px;
+            background: #ff9a56;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .recipe-card.selected .check {
+            display: flex;
+        }
+
+        /* Toast 提示样式 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            text-align: center;
+            min-width: 200px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* 晚餐菜单卡片样式 */
+        .dinner-menu-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .dinner-recipe-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dinner-recipe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border-color: #ff9a56;
+        }
+
+        .dinner-recipe-card h4 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dinner-recipe-card .recipe-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dinner-recipe-card .meta-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .dinner-recipe-card .meta-item .icon {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .dinner-recipe-card .view-details {
+            color: #ff9a56;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 12px;
+        }
+
+        .dinner-recipe-card .view-details:hover {
+            text-decoration: underline;
+        }
+
+        /* 模态框样式 */
+        .recipe-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: none;
+        }
+
+        .recipe-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            z-index: 1001;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #ff9a56, #ffad56);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .recipe-info {
+            margin-bottom: 24px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            margin-right: 12px;
+            min-width: 80px;
+        }
+
+        .info-value {
+            color: #666;
+            flex: 1;
+        }
+
+        .recipe-steps, .recipe-ingredients {
+            margin-bottom: 24px;
+        }
+
+        .recipe-steps h4, .recipe-ingredients h4 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .steps-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .ingredients-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Tab 导航样式 */
+        .menu-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 154, 86, 0.1);
+            color: #ff9a56;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff9a56, #ffad56);
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 154, 86, 0.3);
+        }
+
+        .tab-icon {
+            font-size: 16px;
+        }
+
+        /* Day 菜单样式 */
+        .day-menu {
+            display: none;
+        }
+
+        .day-menu.active {
+            display: block;
+        }
+
+        .day-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .day-header h3 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .day-description {
+            color: #6c757d;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff9a56, #ffad56);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,154,86,0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,154,86,0.4);
+        }
+
+        .final-menu {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #4caf50;
+            display: none;
+        }
+
+        .final-menu h2 {
+            color: #2e7d32;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .final-menu h2::before {
+            content: '✨';
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .menu-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .menu-item h4 {
+            color: #2e7d32;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .menu-item p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .restart-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108,117,125,0.3);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108,117,125,0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #ff9a56;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #666;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1>🤔 智能菜单思考</h1>
+        </div>
+
+        <div class="main-content">
+
+
+            <div class="ingredients-summary">
+                <h3>本次使用食材</h3>
+                <div class="ingredient-tags" id="ingredientTags">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <div class="thinking-section" id="thinkingSection">
+                <h2>AI深度思考中...</h2>
+                <div class="thinking-step" id="step1">
+                    <h4>DNA思考</h4>
+                    <p>分析你的饮食偏好DNA，结合当前是周末时光，适当拓展口味边界...</p>
+                </div>
+                <div class="thinking-step" id="step2">
+                    <h4>核心食材分析</h4>
+                    <p>评估食材的营养价值、口感特点和最佳烹饪方式...</p>
+                </div>
+                <div class="thinking-step" id="step3">
+                    <h4>AI大脑检索</h4>
+                    <p>从海量菜谱数据库中匹配最适合的烹饪方案...</p>
+                </div>
+                <div class="thinking-step" id="step4">
+                    <h4>搜索bilibili美食</h4>
+                    <p>参考热门美食博主的创意做法和用户反馈...</p>
+                </div>
+                <div class="thinking-step" id="step5">
+                    <h4>搜索豆果菜谱</h4>
+                    <p>整合专业菜谱平台的精品制作方法...</p>
+                </div>
+                <div class="thinking-step" id="step6">
+                    <h4>搜索小红书灵感</h4>
+                    <p>融合时下流行的摆盘技巧和创新元素...</p>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>正在生成专属菜谱方案...</p>
+            </div>
+
+            <div class="recipes-section" id="recipesSection">
+                <div class="recipes-header">
+                    <h2>🎯 pick你的核心主菜</h2>
+                                    <div class="recipe-controls">
+                    <div class="version-control">
+                        <button class="version-btn prev-btn" onclick="previousVersion()">◀</button>
+                        <div class="version-indicator" id="versionIndicator">
+                            <span>1/5</span>
+                        </div>
+                        <button class="version-btn next-btn" onclick="nextVersion()">▶</button>
+                    </div>
+                    <button class="refresh-btn" onclick="refreshRecipes()">
+                        🔄 再思考一下
+                    </button>
+                </div>
+                </div>
+                <div id="recipeCards">
+                    <!-- 动态生成 -->
+                </div>
+                <button class="generate-btn" onclick="generateFinalMenu()">
+                    ✨ 生成我的专属菜单
+                </button>
+            </div>
+
+            <div class="final-menu" id="finalMenu">
+                <h2>🍽️ 晚餐菜单</h2>
+                
+                <!-- Tab 导航 -->
+                <div class="menu-tabs">
+                    <button class="tab-btn active" onclick="switchDay(1)">
+                        <span class="tab-icon">📅</span>
+                        <span>Day 1</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchDay(2)">
+                        <span class="tab-icon">📅</span>
+                        <span>Day 2</span>
+                    </button>
+                </div>
+                
+                <!-- Day 1 菜单 -->
+                <div class="day-menu active" id="day1Menu">
+                    <div class="day-header">
+                        <h3>🍽️ 第一天菜单</h3>
+                        <p class="day-description">营养均衡，口感丰富</p>
+                    </div>
+                    <div class="dinner-menu-cards" id="day1MenuCards">
+                        <!-- 动态生成Day1菜品卡片 -->
+                    </div>
+                </div>
+                
+                <!-- Day 2 菜单 -->
+                <div class="day-menu" id="day2Menu">
+                    <div class="day-header">
+                        <h3>🥗 第二天菜单</h3>
+                        <p class="day-description">搭配主菜，清爽轻食</p>
+                    </div>
+                    <div class="dinner-menu-cards" id="day2MenuCards">
+                        <!-- 动态生成Day2菜品卡片 -->
+                    </div>
+                </div>
+                
+                <button class="restart-btn" onclick="restart()">
+                    🔄 重新开始美食之旅
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 菜谱详情弹层 -->
+    <div class="recipe-modal" id="recipeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalRecipeName">菜品名称</h3>
+                <button class="modal-close" onclick="closeRecipeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="recipe-info">
+                    <div class="info-item">
+                        <span class="info-label">🏷️ 类型</span>
+                        <span class="info-value" id="modalRecipeCategory">海鲜类菜品</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">⏱️ 烹饪时间</span>
+                        <span class="info-value" id="modalRecipeTime">约 10 分钟</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">🔥 烹饪方式</span>
+                        <span class="info-value" id="modalRecipeMethod">清炒</span>
+                    </div>
+                </div>
+                
+                <div class="recipe-steps">
+                    <h4>📝 烹饪步骤</h4>
+                    <div class="steps-content" id="modalRecipeSteps">
+                        <!-- 动态生成步骤 -->
+                    </div>
+                </div>
+                
+                <div class="recipe-ingredients">
+                    <h4>🛒 所需食材</h4>
+                    <div class="ingredients-content" id="modalRecipeIngredients">
+                        <!-- 动态生成食材 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-overlay" onclick="closeRecipeModal()"></div>
+    </div>
+
+    <script>
+        let selectedRecipes = [];
+        let currentStep = 0;
+        let thinkingInterval;
+        let currentVersion = 1;
+        let maxVersions = 5;
+        let recipeVersions = [];
+        let selectedMainDishes = [];
+        let recipeDatabase = null;
+        let currentDay = 1;
+
+        // 额外菜谱数据
+        const additionalRecipes = {
+            '小白菜炒豆腐': {
+                name: '小白菜炒豆腐',
+                ingredients: '小白菜、豆腐、蒜蓉、生抽',
+                method: '炒制',
+                source: '家常菜谱',
+                description: '清淡爽口，营养丰富的素食搭配',
+                category: '素食类',
+                difficulty: '简单',
+                time: '10分钟'
+            },
+            '素烧口蘑': {
+                name: '素烧口蘑',
+                ingredients: '口蘑、生抽、老抽、白糖、香葱',
+                method: '烧制',
+                source: '素食料理',
+                description: '鲜美多汁，口感嫩滑的素烧菌菇',
+                category: '素食类',
+                difficulty: '简单',
+                time: '15分钟'
+            },
+            '低卡生菜卷': {
+                name: '低卡生菜卷',
+                ingredients: '生菜叶、胡萝卜丝、黄瓜丝、紫甘蓝',
+                method: '生食',
+                source: '轻食料理',
+                description: '清爽低卡，富含纤维的健康轻食',
+                category: '轻食类',
+                difficulty: '简单',
+                time: '5分钟'
+            }
+        };
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecipeDatabase();
+            loadIngredients();
+            startThinking();
+        });
+        
+        async function loadRecipeDatabase() {
+            try {
+                const response = await fetch('/recipes_database.json');
+                recipeDatabase = await response.json();
+            } catch (error) {
+                console.error('Failed to load recipe database:', error);
+                // 使用默认数据作为备选
+                recipeDatabase = { recipe_versions: {} };
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'ingredient-expansion.html';
+        }
+
+        function loadIngredients() {
+            const ingredientData = JSON.parse(localStorage.getItem('selectedIngredients') || '{}');
+            const tags = document.getElementById('ingredientTags');
+            
+            if (ingredientData.all) {
+                ingredientData.all.forEach(ingredient => {
+                    const tag = document.createElement('span');
+                    tag.className = 'ingredient-tag';
+                    tag.textContent = ingredient;
+                    tags.appendChild(tag);
+                });
+            }
+        }
+
+        function startThinking() {
+            const steps = document.querySelectorAll('.thinking-step');
+            
+            thinkingInterval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    // 移除之前的current类
+                    steps.forEach(step => step.classList.remove('current'));
+                    
+                    // 激活当前步骤
+                    steps[currentStep].classList.add('active', 'current');
+                    currentStep++;
+                } else {
+                    clearInterval(thinkingInterval);
+                    // 移除所有current类
+                    steps.forEach(step => step.classList.remove('current'));
+                    
+                    // 显示加载状态
+                    setTimeout(() => {
+                        document.getElementById('thinkingSection').style.display = 'none';
+                        document.getElementById('loading').style.display = 'block';
+                        
+                        // 生成菜谱
+                        setTimeout(() => {
+                            generateRecipes();
+                            document.getElementById('loading').style.display = 'none';
+                            document.getElementById('recipesSection').style.display = 'block';
+                        }, 2000);
+                    }, 1000);
+                }
+            }, 1500);
+        }
+
+        function generateRecipes(version = 1) {
+            let recipes = [];
+            
+            // 从数据库获取菜谱
+            if (recipeDatabase && recipeDatabase.recipe_versions) {
+                const versionKey = `version_${version}`;
+                recipes = recipeDatabase.recipe_versions[versionKey] || [];
+            }
+            
+            // 如果数据库没有数据，使用默认菜谱
+            if (recipes.length === 0) {
+                recipes = getDefaultRecipes(version);
+            }
+            
+            // 保存当前版本的菜谱
+            recipeVersions[version - 1] = recipes;
+            
+            // 更新版本指示器和按钮状态
+            updateVersionIndicator();
+            updateVersionButtons();
+            
+            renderRecipeCards(recipes);
+        }
+        
+        function getDefaultRecipes(version) {
+            const defaultRecipes = {
+                1: [
+                    {
+                        name: '蒜蓉芦笋炒虾仁',
+                        ingredients: '虾仁、芦笋、蒜蓉、橄榄油',
+                        method: '清炒',
+                        source: 'AI大脑检索 + 豆果菜谱',
+                        description: '鲜嫩虾仁配脆嫩芦笋，蒜香四溢'
+                    }
+                ],
+                2: [
+                    {
+                        name: '黑椒牛柳意面',
+                        ingredients: '牛柳、意面、黑胡椒、洋葱',
+                        method: '炒制',
+                        source: 'bilibili美食 + 豆果菜谱',
+                        description: '嫩滑牛柳搭配弹牙意面，黑椒香浓'
+                    }
+                ]
+            };
+            
+            return defaultRecipes[version] || defaultRecipes[1];
+        }
+        
+        function renderRecipeCards(recipes) {
+            const recipeCards = document.getElementById('recipeCards');
+            recipeCards.innerHTML = '';
+
+            recipes.forEach((recipe, index) => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.onclick = () => toggleRecipe(card, recipe);
+                
+                card.innerHTML = `
+                    <h3>${recipe.name}</h3>
+                    <div class="ingredients">主要食材：${recipe.ingredients}</div>
+                    <div class="method">烹饪方式：${recipe.method}</div>
+                    <div class="source">灵感来源：${recipe.source}</div>
+                    <div class="check">✓</div>
+                `;
+                
+                recipeCards.appendChild(card);
+                
+                // 添加动画
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.5s ease';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 200);
+            });
+        }
+        
+        function updateVersionIndicator() {
+            const indicator = document.getElementById('versionIndicator');
+            indicator.innerHTML = `<span>${currentVersion}/${maxVersions}</span>`;
+        }
+        
+        function updateVersionButtons() {
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            
+            prevBtn.disabled = currentVersion <= 1;
+            nextBtn.disabled = currentVersion >= maxVersions;
+        }
+        
+        function previousVersion() {
+            if (currentVersion > 1) {
+                currentVersion--;
+                generateRecipes(currentVersion);
+            }
+        }
+        
+        function nextVersion() {
+            if (currentVersion < maxVersions) {
+                currentVersion++;
+                generateRecipes(currentVersion);
+            }
+        }
+        
+        function refreshRecipes() {
+            // 随机切换到一个不同的版本
+            let newVersion;
+            do {
+                newVersion = Math.floor(Math.random() * maxVersions) + 1;
+            } while (newVersion === currentVersion && maxVersions > 1);
+            
+            currentVersion = newVersion;
+            
+            // 重置选择
+            selectedRecipes = [];
+            selectedMainDishes = [];
+            // 刷新菜谱选择状态重置
+            
+            // 生成新版本菜谱
+            generateRecipes(currentVersion);
+        }
+
+        function toggleRecipe(card, recipe) {
+            if (card.classList.contains('selected')) {
+                // 取消选择
+                card.classList.remove('selected');
+                selectedRecipes = selectedRecipes.filter(r => r.name !== recipe.name);
+                selectedMainDishes = selectedMainDishes.filter(r => r.name !== recipe.name);
+            } else {
+                // 检查选择数量限制
+                if (selectedMainDishes.length >= 2) {
+                    showToast('最多只能选择2道核心主菜哦！');
+                    return;
+                }
+                
+                // 添加选择
+                card.classList.add('selected');
+                selectedRecipes.push(recipe);
+                selectedMainDishes.push(recipe);
+            }
+            
+            // 选择状态更新完成
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function generateFinalMenu() {
+            if (selectedRecipes.length === 0) {
+                showToast('请先选择你的核心主菜（最多2道）');
+                return;
+            }
+
+            // 菜谱分配策略：如果用户选择了2道主菜，将它们分配到两天
+            let day1MainDishes = [];
+            let day2MainDishes = [];
+            
+            if (selectedRecipes.length === 1) {
+                // 只选择了1道主菜，放在Day 1
+                day1MainDishes = [...selectedRecipes];
+            } else if (selectedRecipes.length === 2) {
+                // 选择了2道主菜，每天分配1道
+                day1MainDishes = [selectedRecipes[0]];
+                day2MainDishes = [selectedRecipes[1]];
+            }
+
+            // 生成Day 1菜单：第一道主菜 + 小白菜炒豆腐 + 素烧口蘑
+            const day1Recipes = [...day1MainDishes];
+            day1Recipes.push(additionalRecipes['小白菜炒豆腐']);
+            day1Recipes.push(additionalRecipes['素烧口蘑']);
+
+            // 生成Day 2菜单：第二道主菜（如果有）+ 低卡生菜卷
+            const day2Recipes = [...day2MainDishes];
+            day2Recipes.push(additionalRecipes['低卡生菜卷']);
+
+            // 渲染两天的菜单
+            renderDayMenu(1, day1Recipes);
+            renderDayMenu(2, day2Recipes);
+
+            document.getElementById('recipesSection').style.display = 'none';
+            document.getElementById('finalMenu').style.display = 'block';
+
+            // 保存最终菜单
+            localStorage.setItem('finalMenu', JSON.stringify({
+                day1: day1Recipes,
+                day2: day2Recipes
+            }));
+        }
+
+        function renderDayMenu(day, recipes) {
+            const containerId = `day${day}MenuCards`;
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            recipes.forEach((recipe, index) => {
+                const card = document.createElement('div');
+                card.className = 'dinner-recipe-card';
+                card.onclick = () => openRecipeModal(recipe);
+                
+                card.innerHTML = `
+                    <h4>
+                        ${recipe.name}
+                        <span style="font-size: 14px; color: #ff9a56;">点击查看详情 →</span>
+                    </h4>
+                    <div class="recipe-meta">
+                        <div class="meta-item">
+                            <span class="icon">🏷️</span>
+                            <span>${recipe.category}菜品</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="icon">⏱️</span>
+                            <span>约 ${recipe.time}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function switchDay(day) {
+            // 更新Tab状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.tab-btn:nth-child(${day})`).classList.add('active');
+
+            // 更新菜单显示
+            document.querySelectorAll('.day-menu').forEach(menu => {
+                menu.classList.remove('active');
+            });
+            document.getElementById(`day${day}Menu`).classList.add('active');
+
+            currentDay = day;
+        }
+
+        function openRecipeModal(recipe) {
+            // 填充模态框内容
+            document.getElementById('modalRecipeName').textContent = recipe.name;
+            document.getElementById('modalRecipeCategory').textContent = recipe.category + '菜品';
+            document.getElementById('modalRecipeTime').textContent = '约 ' + recipe.time;
+            document.getElementById('modalRecipeMethod').textContent = recipe.method;
+            
+            // 生成详细的烹饪步骤和食材
+            const steps = generateDetailedSteps(recipe);
+            const ingredients = generateDetailedIngredients(recipe);
+            
+            document.getElementById('modalRecipeSteps').innerHTML = steps;
+            document.getElementById('modalRecipeIngredients').innerHTML = ingredients;
+            
+            // 显示模态框
+            document.getElementById('recipeModal').classList.add('show');
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+
+        function closeRecipeModal() {
+            document.getElementById('recipeModal').classList.remove('show');
+            document.body.style.overflow = ''; // 恢复滚动
+        }
+
+        function generateDetailedSteps(recipe) {
+            // 根据菜谱生成详细步骤
+            const stepsMap = {
+                '大虾海鲜意面': `
+                    1. 意大利面加盐水煮至八分熟，捞起备用。<br/>
+                    2. 热锅下橄榄油，爆香蒜蓉。<br/>
+                    3. 下大虾炒至变色，倒入白酒煮30秒。<br/>
+                    4. 加入煮好的意面，翻炒均匀。<br/>
+                    5. 调味装盘，撒上香草装饰即可。
+                `,
+                '辣番茄罗勒意大利面': `
+                    1. 番茄切块，罗勒叶洗净备用。<br/>
+                    2. 意大利面煮至八分熟捞起。<br/>
+                    3. 热锅下橄榄油，炒香番茄出汁。<br/>
+                    4. 加入辣椒提味，下意面翻炒。<br/>
+                    5. 最后加入罗勒叶和帕尔马奶酪即可。
+                `,
+                '照烧三文鱼饭': `
+                    1. 三文鱼切块，用盐和胡椒腌制10分钟。<br/>
+                    2. 平底锅刷油，煎三文鱼至两面金黄。<br/>
+                    3. 倒入照烧酱，小火煮至浓稠。<br/>
+                    4. 西兰花和胡萝卜焯水备用。<br/>
+                    5. 米饭盛盘，摆上三文鱼和蔬菜即可。
+                `,
+                '小白菜炒豆腐': `
+                    1. 小白菜洗净切段，豆腐切块。<br/>
+                    2. 热锅下油，放入蒜蓉爆香。<br/>
+                    3. 下豆腐块，小火煎至两面微黄。<br/>
+                    4. 加入小白菜大火炒制。<br/>
+                    5. 调入生抽，炒匀即可出锅。
+                `,
+                '素烧口蘑': `
+                    1. 口蘑洗净去根，切厚片。<br/>
+                    2. 热锅下油，放入口蘑煎制。<br/>
+                    3. 调入生抽、老抽上色。<br/>
+                    4. 加少许水和白糖，焖煮5分钟。<br/>
+                    5. 撒上香葱段即可装盘。
+                `,
+                '低卡生菜卷': `
+                    1. 生菜叶洗净，用盐水浸泡消毒。<br/>
+                    2. 胡萝卜、黄瓜切细丝备用。<br/>
+                    3. 紫甘蓝洗净切丝。<br/>
+                    4. 取一片生菜叶，放入蔬菜丝。<br/>
+                    5. 卷成卷状，用牙签固定即可。
+                `
+            };
+            
+            return stepsMap[recipe.name] || `
+                1. 准备所需食材，清洗干净。<br/>
+                2. 按照${recipe.method}的方式进行烹饪。<br/>
+                3. 注意火候控制，避免过度烹饪。<br/>
+                4. 调味装盘，享受美味。
+            `;
+        }
+
+        function generateDetailedIngredients(recipe) {
+            // 根据菜谱生成详细食材清单
+            const ingredientsMap = {
+                '大虾海鲜意面': `
+                    • 意大利面 200g<br/>
+                    • 大虾 250g<br/>
+                    • 蒜蓉 3瓣<br/>
+                    • 橄榄油 2大勺<br/>
+                    • 白酒 50ml<br/>
+                    • 盐、黑胡椒 适量<br/>
+                    • 香草叶 装饰用
+                `,
+                '辣番茄罗勒意大利面': `
+                    • 意大利面 200g<br/>
+                    • 新鲜番茄 3个<br/>
+                    • 罗勒叶 10片<br/>
+                    • 红辣椒 1个<br/>
+                    • 帕尔马奶酪 50g<br/>
+                    • 橄榄油 2大勺<br/>
+                    • 盐、黑胡椒 适量
+                `,
+                '照烧三文鱼饭': `
+                    • 三文鱼 300g<br/>
+                    • 米饭 2碗<br/>
+                    • 照烧酱 3大勺<br/>
+                    • 西兰花 100g<br/>
+                    • 胡萝卜 1根<br/>
+                    • 橄榄油 1大勺<br/>
+                    • 盐、胡椒 适量
+                `,
+                '小白菜炒豆腐': `
+                    • 小白菜 300g<br/>
+                    • 嫩豆腐 1块<br/>
+                    • 蒜蓉 3瓣<br/>
+                    • 生抽 2大勺<br/>
+                    • 食用油 1大勺<br/>
+                    • 盐 适量
+                `,
+                '素烧口蘑': `
+                    • 口蘑 500g<br/>
+                    • 生抽 2大勺<br/>
+                    • 老抽 1小勺<br/>
+                    • 白糖 1小勺<br/>
+                    • 香葱 2根<br/>
+                    • 食用油 1大勺
+                `,
+                '低卡生菜卷': `
+                    • 生菜叶 8片<br/>
+                    • 胡萝卜 1根<br/>
+                    • 黄瓜 1根<br/>
+                    • 紫甘蓝 100g<br/>
+                    • 牙签 若干
+                `
+            };
+            
+            return ingredientsMap[recipe.name] || recipe.ingredients.split('、').map(item => `• ${item}`).join('<br/>');
+        }
+
+        function restart() {
+            // 清除所有存储的数据
+            localStorage.removeItem('dnaProfile');
+            localStorage.removeItem('selectedIngredients');
+            localStorage.removeItem('finalMenu');
+            
+            // 返回首页
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

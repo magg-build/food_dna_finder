@@ -1,0 +1,301 @@
+{
+  "recipe_versions": {
+    "version_1": [
+      {
+        "name": "大虾海鲜意面",
+        "ingredients": "意大利面、大虾、蒜蓉、橄榄油、白酒",
+        "method": "炒制",
+        "source": "AI大脑检索 + 意式料理",
+        "description": "鲜美大虾配弹牙意面，海鲜香味浓郁",
+        "category": "海鲜类",
+        "difficulty": "中等",
+        "time": "25分钟"
+      },
+      {
+        "name": "辣番茄罗勒意大利面",
+        "ingredients": "意大利面、番茄、罗勒叶、辣椒、帕尔马奶酪",
+        "method": "炒制",
+        "source": "bilibili美食 + 意式经典",
+        "description": "酸甜番茄配香草罗勒，微辣开胃经典意面",
+        "category": "主食类",
+        "difficulty": "简单",
+        "time": "20分钟"
+      },
+      {
+        "name": "辣香肠番茄意面",
+        "ingredients": "意大利面、意式香肠、番茄、洋葱、辣椒",
+        "method": "炒制",
+        "source": "小红书 + 意式料理",
+        "description": "香肠的浓郁配番茄的酸甜，层次丰富",
+        "category": "肉类",
+        "difficulty": "中等",
+        "time": "25分钟"
+      },
+      {
+        "name": "蘑菇蛤蜊意大利面",
+        "ingredients": "意大利面、蛤蜊、蘑菇、白酒、蒜蓉",
+        "method": "炒制",
+        "source": "AI大脑检索 + 意式海鲜",
+        "description": "鲜美蛤蜊配香滑蘑菇，双重鲜味层次",
+        "category": "海鲜类",
+        "difficulty": "中等",
+        "time": "30分钟"
+      },
+      {
+        "name": "清爽夏日意面",
+        "ingredients": "意大利面、樱桃番茄、罗勒、橄榄油、柠檬",
+        "method": "凉拌",
+        "source": "小红书 + 夏日轻食",
+        "description": "清香柠檬配新鲜番茄，夏日清爽首选",
+        "category": "轻食类",
+        "difficulty": "简单",
+        "time": "15分钟"
+      }
+    ],
+    "version_2": [
+      {
+        "name": "蒜香橄榄油意面",
+        "ingredients": "意大利面、大蒜、橄榄油、辣椒、欧芹",
+        "method": "炒制",
+        "source": "豆果菜谱 + 意式经典",
+        "description": "简约而不简单，蒜香四溢的经典意面",
+        "category": "主食类",
+        "difficulty": "简单",
+        "time": "15分钟"
+      },
+      {
+        "name": "油浸金枪鱼青酱意面",
+        "ingredients": "意大利面、金枪鱼、青酱、松子、帕尔马奶酪",
+        "method": "拌制",
+        "source": "bilibili美食 + 意式料理",
+        "description": "香浓青酱配油润金枪鱼，地中海风情",
+        "category": "海鲜类",
+        "difficulty": "中等",
+        "time": "20分钟"
+      },
+      {
+        "name": "Risotto alla Bianco",
+        "ingredients": "意大利米、白酒、帕尔马奶酪、洋葱、黄油",
+        "method": "炖煮",
+        "source": "AI大脑检索 + 意式传统",
+        "description": "奶香浓郁的经典白汁意式烩饭",
+        "category": "主食类",
+        "difficulty": "中等",
+        "time": "35分钟"
+      },
+      {
+        "name": "芦笋豌豆意面",
+        "ingredients": "意大利面、芦笋、豌豆、奶油、帕尔马奶酪",
+        "method": "炒制",
+        "source": "小红书 + 春季时蔬",
+        "description": "春日时蔬配奶香意面，清香营养",
+        "category": "素食类",
+        "difficulty": "简单",
+        "time": "20分钟"
+      },
+      {
+        "name": "土豆泥意面",
+        "ingredients": "意大利面、土豆、黄油、牛奶、胡椒",
+        "method": "拌制",
+        "source": "豆果菜谱 + 创意料理",
+        "description": "绵软土豆泥配弹牙意面，温馨家常味",
+        "category": "主食类",
+        "difficulty": "简单",
+        "time": "25分钟"
+      }
+    ],
+    "version_3": [
+      {
+        "name": "无水虾仁蔬菜锅",
+        "ingredients": "虾仁、西兰花、胡萝卜、蘑菇、橄榄油",
+        "method": "焖制",
+        "source": "AI大脑检索 + 健康料理",
+        "description": "无油无水锁住营养，虾仁蔬菜鲜甜自然",
+        "category": "轻食类",
+        "difficulty": "简单",
+        "time": "20分钟"
+      },
+      {
+        "name": "鸡胸拌杂蔬",
+        "ingredients": "鸡胸肉、混合蔬菜、橄榄油、柠檬汁、黑胡椒",
+        "method": "轻食",
+        "source": "小红书 + 健身料理",
+        "description": "高蛋白低脂肪，健身达人的营养首选",
+        "category": "轻食类",
+        "difficulty": "简单",
+        "time": "15分钟"
+      },
+      {
+        "name": "洋葱牛排抱蛋",
+        "ingredients": "牛排、鸡蛋、洋葱、黄油、黑胡椒",
+        "method": "煎制",
+        "source": "bilibili美食 + 西式料理",
+        "description": "嫩滑牛排配温润鸡蛋，洋葱增香解腻",
+        "category": "肉类",
+        "difficulty": "中等",
+        "time": "20分钟"
+      },
+      {
+        "name": "西兰花豆腐烘蛋",
+        "ingredients": "鸡蛋、豆腐、西兰花、牛奶、芝士",
+        "method": "烘烤",
+        "source": "小红书 + 营养料理",
+        "description": "蛋白质丰富，口感蓬松的健康烘蛋",
+        "category": "轻食类",
+        "difficulty": "简单",
+        "time": "25分钟"
+      },
+      {
+        "name": "虾仁菌菇焖丝瓜",
+        "ingredients": "虾仁、丝瓜、蘑菇、蒜蓉、生抽",
+        "method": "焖制",
+        "source": "AI大脑检索 + 家常料理",
+        "description": "鲜美虾仁配嫩滑丝瓜，清淡营养",
+        "category": "海鲜类",
+        "difficulty": "简单",
+        "time": "15分钟"
+      }
+    ],
+    "version_4": [
+      {
+        "name": "照烧三文鱼饭",
+        "ingredients": "三文鱼、米饭、照烧酱、西兰花、胡萝卜",
+        "method": "煎烤",
+        "source": "豆果菜谱 + 日式料理",
+        "description": "肥美三文鱼配香甜照烧汁，日式经典",
+        "category": "海鲜类",
+        "difficulty": "中等",
+        "time": "25分钟"
+      },
+      {
+        "name": "番茄鸡胸杂蔬锅",
+        "ingredients": "鸡胸肉、番茄、西兰花、胡萝卜、洋葱",
+        "method": "炖煮",
+        "source": "AI大脑检索 + 健康料理",
+        "description": "酸甜番茄配嫩滑鸡胸，营养均衡一锅煮",
+        "category": "轻食类",
+        "difficulty": "简单",
+        "time": "30分钟"
+      },
+      {
+        "name": "清蒸巴沙鱼",
+        "ingredients": "巴沙鱼、生姜、葱丝、蒸鱼豉油、香油",
+        "method": "蒸制",
+        "source": "小红书 + 粤菜传统",
+        "description": "鱼肉鲜嫩无刺，原汁原味的健康美味",
+        "category": "海鲜类",
+        "difficulty": "简单",
+        "time": "15分钟"
+      },
+      {
+        "name": "番茄牛肋条",
+        "ingredients": "牛肋条、番茄、洋葱、红酒、香草",
+        "method": "炖煮",
+        "source": "bilibili美食 + 西式炖菜",
+        "description": "牛肉软烂入味，番茄汁浓郁香甜",
+        "category": "肉类",
+        "difficulty": "中等",
+        "time": "90分钟"
+      },
+      {
+        "name": "无油蒸鸡腿",
+        "ingredients": "鸡腿、生姜、料酒、蒸鱼豉油、香菜",
+        "method": "蒸制",
+        "source": "AI大脑检索 + 健康料理",
+        "description": "无油烹饪保持原味，鸡腿嫩滑多汁",
+        "category": "肉类",
+        "difficulty": "简单",
+        "time": "30分钟"
+      }
+    ],
+    "version_5": [
+      {
+        "name": "鸡翅杂蔬煲",
+        "ingredients": "鸡翅、土豆、胡萝卜、洋葱、生抽",
+        "method": "炖煮",
+        "source": "豆果菜谱 + 家常料理",
+        "description": "鸡翅软烂配蔬菜香甜，温馨家常味",
+        "category": "肉类",
+        "difficulty": "简单",
+        "time": "40分钟"
+      },
+      {
+        "name": "盐葱鸡腿肉",
+        "ingredients": "鸡腿肉、大葱、海盐、花椒、料酒",
+        "method": "腌制",
+        "source": "小红书 + 潮汕料理",
+        "description": "盐葱调味简单纯粹，鸡肉鲜嫩原味",
+        "category": "肉类",
+        "difficulty": "简单",
+        "time": "25分钟"
+      },
+      {
+        "name": "柠檬干煎鸡",
+        "ingredients": "鸡腿、柠檬、迷迭香、橄榄油、黑胡椒",
+        "method": "煎制",
+        "source": "AI大脑检索 + 地中海料理",
+        "description": "柠檬清香配香草，鸡肉外酥内嫩",
+        "category": "肉类",
+        "difficulty": "中等",
+        "time": "30分钟"
+      },
+      {
+        "name": "柠香巴沙鱼",
+        "ingredients": "巴沙鱼、柠檬、洋葱、橄榄油、香草",
+        "method": "煎制",
+        "source": "bilibili美食 + 西式料理",
+        "description": "柠檬去腥增香，鱼肉嫩滑清香",
+        "category": "海鲜类",
+        "difficulty": "简单",
+        "time": "20分钟"
+      },
+      {
+        "name": "黑椒口蘑鸡翅",
+        "ingredients": "鸡翅、口蘑、黑胡椒、生抽、料酒",
+        "method": "炒制",
+        "source": "小红书 + 家常料理",
+        "description": "黑椒香浓配鲜美口蘑，鸡翅嫩滑入味",
+        "category": "肉类",
+        "difficulty": "简单",
+        "time": "25分钟"
+      },
+      {
+        "name": "凉拌手撕鸡",
+        "ingredients": "鸡胸肉、黄瓜、胡萝卜、芝麻油、香醋",
+        "method": "凉拌",
+        "source": "AI大脑检索 + 传统凉菜",
+        "description": "清爽解腻，鸡肉丝滑蔬菜脆嫩",
+        "category": "凉菜类",
+        "difficulty": "简单",
+        "time": "20分钟"
+      }
+    ]
+  },
+  "instructions": {
+    "how_to_add_recipes": "要添加新菜谱，请在对应版本的数组中添加新的菜谱对象",
+    "required_fields": [
+      "name: 菜品名称",
+      "ingredients: 主要食材（用顿号分隔）",
+      "method: 烹饪方式",
+      "source: 灵感来源",
+      "description: 菜品描述",
+      "category: 菜品分类",
+      "difficulty: 难度等级（简单/中等/困难）",
+      "time: 制作时间"
+    ],
+    "categories": [
+      "海鲜类", "肉类", "汤品类", "轻食类", "主食类", 
+      "川菜类", "西式类", "凉菜类", "素食类", "甜品类"
+    ],
+    "example_new_recipe": {
+      "name": "新菜品名称",
+      "ingredients": "食材1、食材2、食材3",
+      "method": "烹饪方式",
+      "source": "灵感来源",
+      "description": "菜品描述和特色",
+      "category": "菜品分类",
+      "difficulty": "简单",
+      "time": "XX分钟"
+    }
+  }
+}

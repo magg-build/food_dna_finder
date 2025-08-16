@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饮食DNA分析 - 美食家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ffad56 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 15px;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .input-section h2 {
+            color: #ff9a56;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-section h2::before {
+            content: '📝';
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .menu-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 16px;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .menu-input:focus {
+            outline: none;
+            border-color: #ff9a56;
+            box-shadow: 0 0 0 3px rgba(255,154,86,0.1);
+        }
+
+        .menu-input::placeholder {
+            color: #999;
+            line-height: 1.5;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff9a56, #ffad56);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,154,86,0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,154,86,0.4);
+        }
+
+        .analyze-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #ff9a56;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .dna-profile {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .dna-profile h2 {
+            color: #ff9a56;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dna-profile h2::before {
+            content: '🧬';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .profile-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .profile-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .profile-item h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-item h3::before {
+            content: '▸';
+            color: #ff9a56;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .profile-item p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .recipes-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .recipes-section h2 {
+            color: #ff9a56;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .recipes-section h2::before {
+            content: '👨‍🍳';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .recipe-list {
+            list-style: none;
+        }
+
+        .recipe-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff9a56;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .recipe-item:hover {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .recipe-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .memory-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .memory-section h2 {
+            color: #ff9a56;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .memory-section h2::before {
+            content: '💭';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .memory-item {
+            background: #fff8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ffad56;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .memory-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .next-step-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+        }
+
+        .next-step-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4);
+        }
+
+        .example-menus {
+            margin-top: 15px;
+        }
+
+        .example-menus h4 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .example-tag {
+            display: inline-block;
+            background: #fff8f0;
+            color: #ff9a56;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #ffe4cc;
+        }
+
+        .example-tag:hover {
+            background: #ff9a56;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1>🧬 饮食DNA分析</h1>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>输入你的日常菜单</h2>
+                <textarea 
+                    class="menu-input" 
+                    id="menuInput"
+                    placeholder="请输入你平时经常吃的菜品，比如：&#10;&#10;早餐：燕麦粥、煎蛋、牛奶&#10;午餐：蒸蛋羹、清炒时蔬、白米饭&#10;晚餐：番茄鸡蛋面、凉拌黄瓜&#10;&#10;或者直接列出菜名：&#10;宫保鸡丁、麻婆豆腐、红烧肉、蒸蛋、青椒土豆丝..."></textarea>
+                
+                <div class="example-menus">
+                    <h4>💡 点击快速填入示例：</h4>
+                    <span class="example-tag" onclick="fillExample('清淡')">清淡家常菜</span>
+                    <span class="example-tag" onclick="fillExample('川菜')">川菜爱好者</span>
+                    <span class="example-tag" onclick="fillExample('西式')">西式轻食</span>
+                    <span class="example-tag" onclick="fillExample('素食')">素食主义</span>
+                </div>
+
+                <button class="analyze-btn" onclick="analyzeDNA()">
+                    🔍 开始分析我的美食DNA
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>AI正在深度分析你的饮食偏好...</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="dna-profile">
+                    <h2>饮食家档案</h2>
+                    <div class="profile-item">
+                        <h3>饮食方向</h3>
+                        <p id="dietDirection">轻烹饪全球食材赏味家</p>
+                    </div>
+                    <div class="profile-item">
+                        <h3>烹饪方式</h3>
+                        <p id="cookingMethod">以蒸、煮、快炒、凉拌为主，可以引入烤箱菜（如迷迭香烤鸡翅）、轻食沙拉。</p>
+                    </div>
+                    <div class="profile-item">
+                        <h3>食材选择</h3>
+                        <p id="ingredientChoice">可以推荐海鲜（如三文鱼、扇贝、青口）、优质高蛋白肉类（如鸡胸、鸭胸）和时令蔬菜（如芦笋、秋葵、孢子甘蓝）。</p>
+                    </div>
+                    <div class="profile-item">
+                        <h3>口味喜好</h3>
+                        <p id="tastePreference">清淡，鲜香；拓展方式：引入不同风味的蘸料（如泰式甜辣酱、日式芝麻酱、油醋汁），增加口味的层次感。</p>
+                    </div>
+                </div>
+
+                <div class="recipes-section">
+                    <h2>典型菜谱</h2>
+                    <ul class="recipe-list" id="recipeList">
+                        <li class="recipe-item">芦笋炒虾仁</li>
+                        <li class="recipe-item">日式味增鳕鱼</li>
+                        <li class="recipe-item">冬瓜薏米排骨汤</li>
+                        <li class="recipe-item">牛油果鸡肉沙拉</li>
+                        <li class="recipe-item">蒜蓉粉丝蒸扇贝</li>
+                    </ul>
+                </div>
+
+                <div class="memory-section">
+                    <h2>饮食记忆</h2>
+                    <div class="memory-item" id="newMemory">
+                        加入了喜欢的食材：三文鱼、牛肉、鸡翅；喜好多样轻烹饪做法
+                    </div>
+                </div>
+
+                <button class="next-step-btn" onclick="goToNextStep()">
+                    🥬 进入食材拓展推荐
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function goToNextStep() {
+            // 保存DNA档案到localStorage
+            const dnaProfile = {
+                direction: document.getElementById('dietDirection').textContent,
+                cooking: document.getElementById('cookingMethod').textContent,
+                ingredients: document.getElementById('ingredientChoice').textContent,
+                taste: document.getElementById('tastePreference').textContent,
+                recipes: Array.from(document.querySelectorAll('.recipe-item')).map(item => item.textContent),
+                memory: document.getElementById('newMemory').textContent
+            };
+            localStorage.setItem('dnaProfile', JSON.stringify(dnaProfile));
+            window.location.href = 'ingredient-expansion.html';
+        }
+
+        function fillExample(type) {
+            const examples = {
+                '清淡': '早餐：小米粥、蒸蛋、豆浆\n午餐：清蒸鲈鱼、蒜蓉菠菜、白米饭\n晚餐：冬瓜排骨汤、凉拌黄瓜\n\n平时爱吃：蒸蛋羹、白切鸡、清炒时蔬、银耳莲子汤',
+                '川菜': '宫保鸡丁、麻婆豆腐、水煮鱼、回锅肉、酸辣土豆丝、口水鸡、蒜泥白肉、辣子鸡、鱼香肉丝、毛血旺',
+                '西式': '早餐：燕麦杯、牛油果吐司、希腊酸奶\n午餐：凯撒沙拉、三明治、意面\n晚餐：烤鸡胸、蔬菜沙拉\n\n平时爱吃：奶昔、轻食沙拉、烤蔬菜、煎蛋卷',
+                '素食': '素炒河粉、红烧茄子、麻婆豆腐、凉拌三丝、蒸蛋羹、青椒土豆丝、番茄鸡蛋、醋溜白菜、糖醋里脊（素）、宫保杏鲍菇'
+            };
+            document.getElementById('menuInput').value = examples[type];
+        }
+
+        async function analyzeDNA() {
+            const menuInput = document.getElementById('menuInput').value.trim();
+            if (!menuInput) {
+                alert('请先输入你的日常菜单');
+                return;
+            }
+
+            // 显示加载状态
+            document.querySelector('.input-section').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            // 模拟API调用
+            setTimeout(() => {
+                // 基于输入内容生成个性化分析
+                const analysis = generateAnalysis(menuInput);
+                
+                // 更新结果
+                document.getElementById('dietDirection').textContent = analysis.direction;
+                document.getElementById('cookingMethod').textContent = analysis.cooking;
+                document.getElementById('ingredientChoice').textContent = analysis.ingredients;
+                document.getElementById('tastePreference').textContent = analysis.taste;
+                
+                // 更新菜谱列表
+                const recipeList = document.getElementById('recipeList');
+                recipeList.innerHTML = '';
+                analysis.recipes.forEach(recipe => {
+                    const li = document.createElement('li');
+                    li.className = 'recipe-item';
+                    li.textContent = recipe;
+                    recipeList.appendChild(li);
+                });
+
+                // 更新记忆
+                document.getElementById('newMemory').textContent = analysis.memory;
+
+                // 隐藏加载，显示结果
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+            }, 3000);
+        }
+
+        function generateAnalysis(menuInput) {
+            // 简单的关键词分析逻辑
+            const input = menuInput.toLowerCase();
+            
+            let direction, cooking, ingredients, taste, recipes, memory;
+
+            if (input.includes('川菜') || input.includes('辣') || input.includes('麻婆') || input.includes('宫保')) {
+                direction = '川味家常美食探索家';
+                cooking = '以炒、爆、炸、烧为主，善用豆瓣酱、花椒、干辣椒调味，可适当引入蒸煮清淡菜品平衡口感。';
+                ingredients = '推荐四川豆瓣酱、花椒、干辣椒、郫县豆瓣，搭配猪肉、鸡肉、豆腐、茄子等经典食材。';
+                taste = '麻辣鲜香，层次丰富；拓展方式：可尝试不同产地的花椒（如汉源花椒）和辣椒品种，丰富麻辣层次。';
+                recipes = ['水煮鱼片', '麻婆豆腐', '宫保鸡丁', '回锅肉', '蒜泥白肉'];
+                memory = '偏爱川菜口味，喜欢麻辣鲜香的调味方式，对传统川菜有深度认知';
+            } else if (input.includes('沙拉') || input.includes('轻食') || input.includes('牛油果') || input.includes('燕麦')) {
+                direction = '现代健康轻食践行者';
+                cooking = '以生食、轻烤、水煮、蒸制为主，注重食材原味，可引入简单调味料和健康油脂。';
+                ingredients = '推荐牛油果、藜麦、坚果、橄榄油、各类新鲜蔬菜、优质蛋白如三文鱼、鸡胸肉。';
+                taste = '清爽自然，营养均衡；拓展方式：尝试不同风味的健康调料（如柠檬汁、香草、海盐），增加口感变化。';
+                recipes = ['藜麦牛油果沙拉', '烤鸡胸配蔬菜', '三文鱼刺身碗', '坚果酸奶杯', '蒸蛋白配时蔬'];
+                memory = '注重健康饮食，偏爱轻食和原味食材，追求营养均衡的搭配';
+            } else if (input.includes('素') || input.includes('豆腐') || input.includes('蔬菜')) {
+                direction = '植物系营养美学家';
+                cooking = '以蒸、煮、炒、凉拌为主，善用植物蛋白和时令蔬菜，可引入发酵调料增加鲜味。';
+                ingredients = '推荐各类豆制品、菌菇、根茎类蔬菜、坚果、全谷物，注重蛋白质和维生素搭配。';
+                taste = '清香淡雅，层次丰富；拓展方式：利用天然调料（如生抽、香醋、芝麻油）提升素食的鲜美度。';
+                recipes = ['红烧豆腐', '蒜蓉菠菜', '凉拌三丝', '香菇青菜', '素炒河粉'];
+                memory = '偏爱素食和植物性食材，注重营养搭配和天然调味';
+            } else {
+                // 默认清淡家常
+                direction = '轻烹饪全球食材赏味家';
+                cooking = '以蒸、煮、快炒、凉拌为主，可以引入烤箱菜（如迷迭香烤鸡翅）、轻食沙拉。';
+                ingredients = '可以推荐海鲜（如三文鱼、扇贝、青口）、优质高蛋白肉类（如鸡胸、鸭胸）和时令蔬菜（如芦笋、秋葵、孢子甘蓝）。';
+                taste = '清淡，鲜香；拓展方式：引入不同风味的蘸料（如泰式甜辣酱、日式芝麻酱、油醋汁），增加口味的层次感。';
+                recipes = ['芦笋炒虾仁', '日式味增鳕鱼', '冬瓜薏米排骨汤', '牛油果鸡肉沙拉', '蒜蓉粉丝蒸扇贝'];
+                memory = '偏爱清淡口味和多样化烹饪方式，对食材品质有一定要求';
+            }
+
+            return { direction, cooking, ingredients, taste, recipes, memory };
+        }
+
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputSection = document.querySelector('.input-section');
+            inputSection.style.opacity = '0';
+            inputSection.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                inputSection.style.transition = 'all 0.5s ease';
+                inputSection.style.opacity = '1';
+                inputSection.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

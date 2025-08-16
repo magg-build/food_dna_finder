@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食材拓展推荐 - 美食家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ffad56 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 15px;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .current-ingredients {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .current-ingredients h2 {
+            color: #ff9a56;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .current-ingredients h2::before {
+            content: '🛒';
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .ingredient-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .ingredient-input:focus {
+            outline: none;
+            border-color: #ff9a56;
+            box-shadow: 0 0 0 3px rgba(255,154,86,0.1);
+        }
+
+        .ingredient-input::placeholder {
+            color: #999;
+        }
+
+        .quick-add {
+            margin-top: 15px;
+        }
+
+        .quick-add h4 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .quick-tag {
+            display: inline-block;
+            background: #fff8f0;
+            color: #ff9a56;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #ffe4cc;
+        }
+
+        .quick-tag:hover {
+            background: #ff9a56;
+            color: white;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff9a56, #ffad56);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,154,86,0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,154,86,0.4);
+        }
+
+        .dna-summary {
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe4cc 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #ffad56;
+        }
+
+        .dna-summary h3 {
+            color: #ff9a56;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dna-summary h3::before {
+            content: '🧬';
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .dna-summary p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .smart-ingredients {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        .smart-ingredients h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .ingredient-section {
+            margin-bottom: 25px;
+        }
+
+        .ingredient-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-icon {
+            font-size: 16px;
+            margin-right: 8px;
+        }
+
+        .section-title {
+            color: #555;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .ingredient-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ingredient-tag-item {
+            display: inline-flex;
+            align-items: center;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .ingredient-tag-item:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .ingredient-tag-item.selected {
+            background: #fff3e0;
+            border-color: #ffb74d;
+            color: #e65100;
+        }
+
+        .ingredient-tag-item .emoji {
+            font-size: 16px;
+            margin-right: 6px;
+        }
+
+        .ingredient-tag-item .name {
+            font-weight: 500;
+            margin-right: 6px;
+        }
+
+        .ingredient-tag-item .type-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+
+        .ingredient-tag-item .type-badge.frequent {
+            background: #fff8e1;
+            color: #f57c00;
+        }
+
+        .ingredient-tag-item .type-badge.auto {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .ingredient-tag-item .check-mark {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 16px;
+            height: 16px;
+            background: #ffb74d;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .ingredient-tag-item.selected .check-mark {
+            display: flex;
+        }
+
+        .selected-count {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .next-step-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .next-step-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .next-step-btn.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #ff9a56;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .current-ingredients-display {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .current-ingredients-display h3 {
+            color: #495057;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ingredient-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ingredient-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #bbdefb;
+        }
+
+        .recommendation-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .selected-summary {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .selected-summary .hint {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1>🥬 食材拓展推荐</h1>
+        </div>
+
+        <div class="main-content">
+            <div class="dna-summary">
+                <h3>你的美食DNA</h3>
+                <p id="dnaSummary">轻烹饪全球食材赏味家 - 偏爱清淡鲜香口味，善用蒸煮炒拌等轻烹饪方式</p>
+            </div>
+
+            <!-- 步骤1：输入库存食材 -->
+            <div class="current-ingredients" id="step1">
+                <h2>第一步：输入你的库存食材</h2>
+                <input 
+                    type="text" 
+                    class="ingredient-input" 
+                    id="ingredientInput"
+                    placeholder="输入你已有的食材，如：鸡胸肉、西兰花、胡萝卜..."
+                >
+                
+                <div class="quick-add">
+                    <h4>💡 快速添加常见食材：</h4>
+                    <span class="quick-tag" onclick="addIngredient('鸡翅')">鸡翅</span>
+                    <span class="quick-tag" onclick="addIngredient('鸡胸肉')">鸡胸肉</span>
+                    <span class="quick-tag" onclick="addIngredient('牛里脊')">牛里脊</span>
+                    <span class="quick-tag" onclick="addIngredient('牛排')">牛排</span>
+                    <span class="quick-tag" onclick="addIngredient('排骨')">排骨</span>
+                    <span class="quick-tag" onclick="addIngredient('三文鱼')">三文鱼</span>
+                    <span class="quick-tag" onclick="addIngredient('虾仁')">虾仁</span>
+                    <span class="quick-tag" onclick="addIngredient('包菜')">包菜</span>
+                    <span class="quick-tag" onclick="addIngredient('彩椒')">彩椒</span>
+                    <span class="quick-tag" onclick="addIngredient('菠菜')">菠菜</span>
+                    <span class="quick-tag" onclick="addIngredient('意大利面')">意大利面</span>
+                </div>
+
+                <button class="analyze-btn" onclick="getRecommendations()">
+                    🎯 智能推荐搭配食材
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>AI正在基于你的DNA档案分析最佳食材搭配...</p>
+            </div>
+
+            <!-- 步骤2：选择推荐食材 -->
+            <div class="result-section" id="step2">
+                <div class="current-ingredients-display">
+                    <h3>📦 你的库存食材</h3>
+                    <div class="ingredient-tags" id="currentIngredientTags">
+                        <!-- 显示当前输入的食材 -->
+                    </div>
+                </div>
+
+                <div class="smart-ingredients">
+                    <h2>第二步：智能关联食材</h2>
+                    <p class="recommendation-subtitle">基于你的饮食习惯和库存食材，为你推荐搭配食材：</p>
+                    
+                    <!-- 用户常吃食材 -->
+                    <div class="ingredient-section" id="frequentSection">
+                        <div class="section-header">
+                            <span class="section-icon">⭐</span>
+                            <span class="section-title">你常吃的食材</span>
+                        </div>
+                        <div class="ingredient-tag-container" id="frequentIngredients">
+                            <!-- 动态生成常吃食材标签 -->
+                        </div>
+                    </div>
+
+                    <!-- 自动搭配食材 -->
+                    <div class="ingredient-section">
+                        <div class="section-header">
+                            <span class="section-icon">🤖</span>
+                            <span class="section-title">AI推荐搭配</span>
+                        </div>
+                        <div class="ingredient-tag-container" id="autoIngredients">
+                            <!-- 动态生成推荐食材标签 -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="selected-summary">
+                    <div class="selected-count" id="selectedCount">
+                        已选择 0 种食材
+                    </div>
+                    <p class="hint">💡 选择你喜欢的食材，AI将为你定制专属菜单</p>
+                </div>
+
+                <button class="next-step-btn" id="nextStepBtn" onclick="goToMenuThinking()">
+                    🤔 开始智能菜单思考
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedIngredients = [];
+        let currentIngredients = [];
+
+        // 页面加载时获取DNA档案
+        document.addEventListener('DOMContentLoaded', function() {
+            const dnaProfile = JSON.parse(localStorage.getItem('dnaProfile') || '{}');
+            if (dnaProfile.direction) {
+                document.getElementById('dnaSummary').textContent = 
+                    `${dnaProfile.direction} - ${dnaProfile.taste}`;
+            }
+        });
+
+        function goBack() {
+            window.location.href = 'dna-analysis.html';
+        }
+
+        function addIngredient(ingredient) {
+            const input = document.getElementById('ingredientInput');
+            const currentValue = input.value.trim();
+            if (currentValue && !currentValue.endsWith('、')) {
+                input.value = currentValue + '、' + ingredient;
+            } else {
+                input.value = currentValue + ingredient;
+            }
+        }
+
+        function getRecommendations() {
+            const ingredientInput = document.getElementById('ingredientInput').value.trim();
+            if (!ingredientInput) {
+                alert('请先输入一些食材');
+                return;
+            }
+
+            currentIngredients = ingredientInput.split(/[、，,\s]+/).filter(item => item.trim());
+            
+            // 显示加载状态
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            // 调用后端API获取推荐
+            const dnaProfile = JSON.parse(localStorage.getItem('dnaProfile') || '{}');
+            
+            fetch('/api/recommend-ingredients', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ingredients: currentIngredients,
+                    dna_category: dnaProfile.category || '清淡',
+                    user_profile: dnaProfile
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayCurrentIngredients();
+                    displaySmartIngredients(data.data);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('step2').style.display = 'block';
+                } else {
+                    alert('获取推荐失败：' + data.error);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('step1').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('API调用错误:', error);
+                // 降级为本地推荐
+                displayCurrentIngredients();
+                displaySmartIngredients();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+            });
+        }
+
+        function displayCurrentIngredients() {
+            const tagsContainer = document.getElementById('currentIngredientTags');
+            tagsContainer.innerHTML = '';
+            
+            currentIngredients.forEach(ingredient => {
+                const tag = document.createElement('span');
+                tag.className = 'ingredient-tag';
+                tag.textContent = ingredient;
+                tagsContainer.appendChild(tag);
+            });
+        }
+
+        function displaySmartIngredients(apiData = null) {
+            if (apiData) {
+                // 使用API返回的数据
+                displayFrequentIngredients(apiData.frequent_ingredients || []);
+                displayAutoIngredients(apiData.auto_recommendations || {});
+            } else {
+                // 降级使用本地数据
+                const dnaProfile = JSON.parse(localStorage.getItem('dnaProfile') || '{}');
+                
+                // 模拟常吃食材（从DNA档案中提取）
+                let frequentIngredients = [];
+                if (dnaProfile.memory) {
+                    const memory = dnaProfile.memory;
+                    const ingredientsMatch = memory.match(/常吃食材包括：([^；]+)/);
+                    if (ingredientsMatch) {
+                        const ingredients = ingredientsMatch[1].split('、');
+                        frequentIngredients = ingredients.map(ingredient => ({
+                            name: ingredient.trim(),
+                            emoji: getIngredientEmoji(ingredient.trim()),
+                            type: '常吃'
+                        }));
+                    }
+                }
+                
+                // 模拟自动推荐数据
+                const autoRecommendations = {
+                    protein: [
+                        { name: '三文鱼', emoji: '🐟', type: '自动搭配' },
+                        { name: '鸡胸肉', emoji: '🐔', type: '自动搭配' },
+                        { name: '虾仁', emoji: '🦐', type: '自动搭配' }
+                    ],
+                    vegetable: [
+                        { name: '芦笋', emoji: '🥒', type: '自动搭配' },
+                        { name: '西兰花', emoji: '🥦', type: '自动搭配' },
+                        { name: '菠菜', emoji: '🥬', type: '自动搭配' }
+                    ],
+                    seasoning: [
+                        { name: '蒜蓉', emoji: '🧄', type: '自动搭配' },
+                        { name: '生姜', emoji: '🫚', type: '自动搭配' },
+                        { name: '柠檬', emoji: '🍋', type: '自动搭配' }
+                    ]
+                };
+                
+                displayFrequentIngredients(frequentIngredients);
+                displayAutoIngredients(autoRecommendations);
+            }
+        }
+        
+        function displayFrequentIngredients(ingredients) {
+            const container = document.getElementById('frequentIngredients');
+            const section = document.getElementById('frequentSection');
+            
+            if (ingredients.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            container.innerHTML = '';
+            
+            ingredients.forEach(ingredient => {
+                const tag = createIngredientTag(ingredient);
+                container.appendChild(tag);
+            });
+        }
+        
+        function displayAutoIngredients(recommendations) {
+            const container = document.getElementById('autoIngredients');
+            container.innerHTML = '';
+            
+            // 合并所有分类的推荐食材
+            const allIngredients = [];
+            
+            if (recommendations.protein) {
+                allIngredients.push(...recommendations.protein.slice(0, 4));
+            }
+            if (recommendations.vegetable) {
+                allIngredients.push(...recommendations.vegetable.slice(0, 4));
+            }
+            if (recommendations.carbs) {
+                allIngredients.push(...recommendations.carbs.slice(0, 3));
+            }
+            if (recommendations.seasoning) {
+                allIngredients.push(...recommendations.seasoning.slice(0, 3));
+            }
+            
+            allIngredients.forEach(ingredient => {
+                const tag = createIngredientTag(ingredient);
+                container.appendChild(tag);
+            });
+        }
+        
+        function createIngredientTag(ingredient) {
+            const tag = document.createElement('div');
+            tag.className = 'ingredient-tag-item';
+            tag.onclick = () => toggleIngredientTag(tag, ingredient.name);
+            
+            const badgeClass = ingredient.type === '常吃' ? 'frequent' : 'auto';
+            const badgeText = ingredient.type === '常吃' ? '常吃' : '搭配';
+            
+            tag.innerHTML = `
+                <span class="emoji">${ingredient.emoji}</span>
+                <span class="name">${ingredient.name}</span>
+                <span class="type-badge ${badgeClass}">${badgeText}</span>
+                <div class="check-mark">✓</div>
+            `;
+            
+            return tag;
+        }
+        
+        function getIngredientEmoji(ingredientName) {
+            const emojiMap = {
+                // 肉类
+                '鸡胸肉': '🐔', '鸡肉': '🐔', '鸡翅': '🍗',
+                '牛肉': '🥩', '牛里脊': '🥩', '牛排': '🥩', '肥牛卷': '🥩',
+                '猪肉': '🥓', '猪里脊': '🥓', '排骨': '🍖',
+                '肉丸': '🥎',
+                // 海鲜
+                '三文鱼': '🐟', '鱼': '🐟', '鲈鱼': '🐟', '鳜鱼': '🐟',
+                '虾': '🦐', '虾仁': '🦐',
+                '扇贝': '🐚', '青口': '🦪',
+                // 蔬菜
+                '豆腐': '🧀', '白菜': '🥬', '包菜': '🥬', '菠菜': '🥬', '青菜': '🥬',
+                '西兰花': '🥦', '胡萝卜': '🥕', '土豆': '🥔', '番茄': '🍅',
+                '彩椒': '🫑', '秋葵': '🌶️',
+                // 蛋类
+                '蛋': '🥚', '鸡蛋': '🥚',
+                // 主食
+                '意大利面': '🍝', '米饭': '🍚', '面条': '🍜',
+                // 调料
+                '蒜': '🧄', '姜': '🫚', '葱': '🧅', '洋葱': '🧅'
+            };
+            return emojiMap[ingredientName] || '🥘';
+        }
+
+        function toggleIngredientTag(tag, ingredientName) {
+            if (tag.classList.contains('selected')) {
+                tag.classList.remove('selected');
+                selectedIngredients = selectedIngredients.filter(item => item !== ingredientName);
+            } else {
+                tag.classList.add('selected');
+                selectedIngredients.push(ingredientName);
+            }
+            
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            const count = selectedIngredients.length;
+            document.getElementById('selectedCount').textContent = `已选择 ${count} 种食材`;
+            
+            const nextBtn = document.getElementById('nextStepBtn');
+            if (count > 0) {
+                nextBtn.classList.add('active');
+            } else {
+                nextBtn.classList.remove('active');
+            }
+        }
+
+        function goToMenuThinking() {
+            if (selectedIngredients.length === 0) {
+                alert('请至少选择一种推荐食材');
+                return;
+            }
+
+            // 保存选择的食材到localStorage
+            const ingredientData = {
+                current: currentIngredients,
+                selected: selectedIngredients,
+                all: [...currentIngredients, ...selectedIngredients]
+            };
+            localStorage.setItem('selectedIngredients', JSON.stringify(ingredientData));
+            
+            window.location.href = 'menu-thinking.html';
+        }
+
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.dna-summary, #step1');
+            sections.forEach((section, index) => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    section.style.transition = 'all 0.5s ease';
+                    section.style.opacity = '1';
+                    section.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
